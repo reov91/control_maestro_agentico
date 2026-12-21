@@ -31,3 +31,4 @@ jobs:
           ./target/debug/agent-cli live-demo
           ./target/debug/agent-cli demo
           printf '%s\n' '{"id":1,"op":"capabilities"}' | ./target/debug/agent-cli serve | grep -q 'control-maestro-agent/2'
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./target/debug/agent-cli mcp | grep -q 'move_path'

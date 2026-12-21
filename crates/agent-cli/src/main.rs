@@ -20,6 +20,7 @@ Uso:
   agent-cli demo [--text <ASCII>] [--witness-bin <ruta>]
   agent-cli live-demo [--seconds <1..60>]
   agent-cli serve [--witness-bin <ruta>] [opciones]
+  agent-cli mcp [--witness-bin <ruta>] [opciones]
   agent-cli --help
 
 El comando demo:
@@ -71,6 +72,13 @@ El comando serve:
   Ejemplo:
     echo '{"id":1,"op":"capabilities"}' | ./target/debug/agent-cli serve
 
+El comando mcp:
+  sirve el mismo plano de herramientas como servidor MCP JSON-RPC 2.0 por
+  stdio (initialize, tools/list, tools/call): open_session, calibrate,
+  move_to, move_path, verify_pointer, click, type_text, observe, handoff,
+  stop_session... Acepta las mismas opciones que serve (--shared-host,
+  --audit-log, --pause-file, --kill-file, etc.).
+
 La entrada de texto actual es ASCII (X11/XTEST); las tildes, teclas muertas y
 el diseño español se abordan en la etapa 2. En modo shared con un testigo el
 puntero real del display configurado se mueve; no se evaden CAPTCHA: el flujo
@@ -93,6 +101,7 @@ fn main() {
         "demo" => parse_demo_options(&args[1..]).and_then(run_demo),
         "live-demo" => parse_live_demo_options(&args[1..]).and_then(run_live_demo),
         "serve" => parse_serve_options(&args[1..]).and_then(run_serve),
+        "mcp" => parse_serve_options(&args[1..]).and_then(run_mcp),
         other => Err(format!("orden desconocida: {other}\n\n{HELP}")),
     };
 
@@ -621,7 +630,7 @@ fn build_shared_target(options: &ServeOptions) -> Result<Option<SharedTarget>, S
     }
 }
 
-fn run_serve(options: ServeOptions) -> Result<(), String> {
+fn build_agent_server(options: &ServeOptions) -> Result<AgentServer, String> {
     let witness_bin = find_witness_bin(options.witness_bin.clone())?;
     let config = SessionConfig {
         startup_timeout: Duration::from_secs(10),
@@ -639,12 +648,17 @@ fn run_serve(options: ServeOptions) -> Result<(), String> {
     if let Some(path) = &options.kill_file {
         server = server.with_kill_file(path);
     }
-    if let Some(shared) = build_shared_target(&options)? {
+    if let Some(shared) = build_shared_target(options)? {
         server = server.with_shared_target(shared);
     }
     if options.shared_host {
         server = server.with_host_target();
     }
+    Ok(server)
+}
+
+fn run_serve(options: ServeOptions) -> Result<(), String> {
+    let mut server = build_agent_server(&options)?;
     let mut viewer = if options.viewer {
         let viewer = server
             .start_viewer(options.viewer_port)
@@ -664,6 +678,27 @@ fn run_serve(options: ServeOptions) -> Result<(), String> {
     let result = server
         .run(stdin.lock(), stdout.lock())
         .map_err(|error| format!("serve: {error}"));
+    if let Some(viewer) = viewer.as_mut() {
+        viewer.shutdown();
+    }
+    result
+}
+
+fn run_mcp(options: ServeOptions) -> Result<(), String> {
+    let mut server = build_agent_server(&options)?;
+    let mut viewer = if options.viewer {
+        let viewer = server
+            .start_viewer(options.viewer_port)
+            .map_err(|error| format!("no se pudo iniciar el visor local: {error}"))?;
+        eprintln!("visor de solo lectura: {}", viewer.url());
+        Some(viewer)
+    } else {
+        None
+    };
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let result = agent_tools::mcp::run(&mut server, stdin.lock(), stdout.lock())
+        .map_err(|error| format!("mcp: {error}"));
     if let Some(viewer) = viewer.as_mut() {
         viewer.shutdown();
     }

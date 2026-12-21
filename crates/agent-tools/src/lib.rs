@@ -41,6 +41,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub mod host;
+pub mod mcp;
 pub mod viewer;
 
 pub use viewer::Viewer;
