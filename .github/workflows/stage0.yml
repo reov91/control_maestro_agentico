@@ -1,0 +1,33 @@
+name: etapa-0-linux
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  stage0:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          components: rustfmt, clippy
+      - name: Instalar Xvfb y utilidades X11
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth x11-utils
+      - name: Comprobar extensiones XTEST en Xvfb
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24 -nolisten tcp" xdpyinfo -queryExtensions | grep -i xtest
+      - name: Formato
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Pruebas
+        run: cargo test --workspace --locked
+      - name: Demostraciones CLI y protocolo de agente
+        run: |
+          cargo build --workspace --locked
+          ./target/debug/agent-cli live-demo
+          ./target/debug/agent-cli demo
+          printf '%s\n' '{"id":1,"op":"capabilities"}' | ./target/debug/agent-cli serve | grep -q 'control-maestro-agent/2'

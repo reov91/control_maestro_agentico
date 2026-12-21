@@ -1,0 +1,18 @@
+[package]
+name = "agent-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "agent-cli"
+path = "src/main.rs"
+
+[dependencies]
+agent-core.workspace = true
+session.workspace = true
+desktop-linux.workspace = true
+live-media.workspace = true
+agent-tools.workspace = true
+fixtures.workspace = true

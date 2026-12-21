@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/agent-core",
+    "crates/session",
+    "crates/desktop-linux",
+    "crates/live-media",
+    "crates/agent-tools",
+    "crates/fixtures",
+    "crates/agent-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+repository = "https://example.invalid/control-maestro"
+
+[workspace.dependencies]
+agent-core = { path = "crates/agent-core" }
+session = { path = "crates/session" }
+desktop-linux = { path = "crates/desktop-linux" }
+live-media = { path = "crates/live-media" }
+agent-tools = { path = "crates/agent-tools" }
+fixtures = { path = "crates/fixtures" }
+thiserror = "1"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+x11rb = { version = "0.13.2", features = ["xtest"] }

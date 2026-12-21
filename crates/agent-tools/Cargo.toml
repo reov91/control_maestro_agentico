@@ -1,0 +1,15 @@
+[package]
+name = "agent-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+agent-core.workspace = true
+session.workspace = true
+desktop-linux.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+thiserror.workspace = true

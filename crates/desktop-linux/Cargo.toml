@@ -1,0 +1,11 @@
+[package]
+name = "desktop-linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+agent-core.workspace = true
+thiserror.workspace = true
+x11rb.workspace = true

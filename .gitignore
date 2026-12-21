@@ -1,0 +1,6 @@
+/target
+**/*.rs.bk
+
+# Private review artifacts (real desktop captures and private 3d_matematico renders)
+/docs/review-3d/
+/docs/review-3d.md
